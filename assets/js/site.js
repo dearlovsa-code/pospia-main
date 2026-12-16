@@ -371,7 +371,7 @@
   const PKG = { '기본': ['포스', '카드단말기', '인터넷'], '추천': ['포스', '카드단말기', '키오스크', '인터넷', '전화', 'CCTV'],
     '올인원': ['포스', '카드단말기', '키오스크', '테이블오더', '인터넷', '전화', 'TV', 'CCTV', '택스리펀드'],
     // event landing (/event): each card's button ticks its own item
-    '토스플레이스': ['토스플레이스 무료체험'], '네이버페이 커넥트': ['네이버페이 커넥트 무료체험'], '인터넷 페이백': ['인터넷 변경 페이백'] };
+    '토스프론트': ['토스프론트 무료체험'], '네이버페이 커넥트': ['네이버페이 커넥트 무료체험'], '인터넷 페이백': ['인터넷 변경 페이백'] };
   $$('[data-pkg]').forEach(a => a.addEventListener('click', () => {
     const want = PKG[a.dataset.pkg] || [];
     $$('#pm-form-el input[name=items]').forEach(c => { c.checked = want.includes(c.value); c.dispatchEvent(new Event('change', { bubbles: true })); });
