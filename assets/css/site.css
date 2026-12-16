@@ -3,8 +3,8 @@
    Four sizes only: --fs-xl (English display), --fs-l (Korean headings), --fs-m, --fs-s (16px body).
    Spacing in multiples of 4. Controls 40 / 48 / 56px. Icons 16 / 24 / 32px. */
 
-@font-face { font-family: "Pretendard"; font-weight: 400; font-display: swap; src: url(../fonts/Pretendard-Regular.ecf3cc98.woff2) format("woff2"); }
-@font-face { font-family: "Pretendard"; font-weight: 700; font-display: swap; src: url(../fonts/Pretendard-Bold.36a2ed6d.woff2) format("woff2"); }
+@font-face { font-family: "Pretendard"; font-weight: 400; font-display: swap; src: url(../fonts/Pretendard-Regular.740df0a1.woff2) format("woff2"); }
+@font-face { font-family: "Pretendard"; font-weight: 700; font-display: swap; src: url(../fonts/Pretendard-Bold.696d37cd.woff2) format("woff2"); }
 @font-face { font-family: "Italiana"; font-weight: 400; font-display: swap; src: url(../fonts/Italiana-Regular.latin.woff2) format("woff2"); }
 
 :root {
@@ -1073,6 +1073,9 @@ body:not(.lp) .more:hover::after { width: 72px; }
 .pkg h3 { font-size: var(--lp-l); line-height: 1.2; }
 .pkg .who { margin: 0; color: var(--lp-sub); }
 .pkg ul { display: grid; align-content: start; gap: 12px; margin: 24px 0 32px; font-size: var(--fs-m); font-weight: 700; }
+.pkgs.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ev-net .vs-a p { margin: 0; font-size: var(--fs-m); line-height: 1.6; }
+.ev-net .vs-b .big { align-self: auto; }
 .pkg.hot { background: var(--lp-v); color: var(--lp-v-ink); }
 .pkg.hot .who { color: #4a4250; }
 .pkg.hot .lp-btn { background: var(--lp-v-ink); color: var(--lp-v); }
@@ -1155,7 +1158,7 @@ body:not(.lp) .more:hover::after { width: 72px; }
 @media (max-width: 1100px) {
   .hero-tiles, .tiles, .lp-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cd { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .pkgs { grid-template-columns: minmax(0, 1fr); }
+  .pkgs, .pkgs.two { grid-template-columns: minmax(0, 1fr); }
   .pkg { grid-template-rows: auto; }
   .form-grid { grid-template-columns: minmax(0, 1fr); }
   .ftext { position: static; }
