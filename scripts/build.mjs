@@ -51,7 +51,7 @@ for (const file of (await readdir(path.join(ROOT, 'src/pages'))).filter(f => f.e
 <link rel="canonical" href="${urlFor(file)}">
 <meta property="og:url" content="${urlFor(file)}">
 <meta property="og:site_name" content="포스피아 POSPIA">
-<meta property="og:image" content="${SITE_URL}/assets/img/prod-lineup.webp">${VERIFY.naver ? `
+<meta property="og:image" content="${SITE_URL}/${meta.og || 'assets/img/prod-lineup.webp'}">${VERIFY.naver ? `
 <meta name="naver-site-verification" content="${VERIFY.naver}">` : ''}${VERIFY.google ? `
 <meta name="google-site-verification" content="${VERIFY.google}">` : ''}${file === 'index.html' ? `
 <script type="application/ld+json">${JSON.stringify(ORG_JSONLD)}</script>` : ''}
