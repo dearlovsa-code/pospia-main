@@ -109,50 +109,6 @@
         <li><a href="http://pf.kakao.com/_KFGBn/chat" target="_blank" rel="noopener"><b>카카오톡 상담</b><span>채팅으로 먼저 물어보기</span></a></li>
       </ul>
     </div>
-    <form class="est-form pm-form" id="pm-form-el" action="https://script.google.com/macros/s/AKfycbz3HSoWAbByOkE1scJj8zPe-a8gDvgagQPtom8863zhCRHE_ltOhp6m2io6Sxen9r78SQ/exec" method="post" novalidate data-up>
-      <div class="fgrid">
-        <label class="fld"><span class="lb">성함 <i>*</i></span><input name="name" type="text" autocomplete="name" placeholder="성함 또는 담당자명" required></label>
-        <label class="fld"><span class="lb">연락처 <i>*</i></span><input name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-1234-5678" pattern="[0-9\-\s]{9,14}" required></label>
-        <label class="fld wide"><span class="lb">설치 지역 <i>*</i></span><input name="area" type="text" placeholder="시 / 구 / 동까지 입력해주세요" required></label>
-      </div>
-      <fieldset class="fset">
-        <legend class="lb">원하는 상품 <span class="sub">(여러 개 선택 가능)</span> <i>*</i></legend>
-        <div class="pills" data-need-one>
-          <label class="pill"><input type="checkbox" name="items" value="인터넷" data-sync="인터넷"><span>인터넷</span></label>
-          <label class="pill"><input type="checkbox" name="items" value="전화" data-sync="전화"><span>전화</span></label>
-          <label class="pill"><input type="checkbox" name="items" value="TV" data-sync="TV"><span>TV</span></label>
-          <label class="pill"><input type="checkbox" name="items" value="CCTV" data-sync="CCTV"><span>CCTV</span></label>
-        </div>
-      </fieldset>
-      <fieldset class="fset">
-        <legend class="lb">함께 상담할 매장 장비 <span class="sub">(선택)</span></legend>
-        <div class="pills">
-          <label class="pill"><input type="checkbox" name="devices" value="포스"><span>포스</span></label>
-          <label class="pill"><input type="checkbox" name="devices" value="키오스크"><span>키오스크</span></label>
-          <label class="pill"><input type="checkbox" name="devices" value="테이블오더"><span>테이블오더</span></label>
-          <label class="pill"><input type="checkbox" name="devices" value="카드단말기"><span>카드단말기</span></label>
-        </div>
-      </fieldset>
-      <fieldset class="fset">
-        <legend class="lb">상담 편한 시간</legend>
-        <div class="pills">
-          <label class="pill"><input type="radio" name="time" value="오전"><span>오전</span></label>
-          <label class="pill"><input type="radio" name="time" value="오후"><span>오후</span></label>
-          <label class="pill"><input type="radio" name="time" value="언제든"><span>언제든</span></label>
-        </div>
-      </fieldset>
-      <div class="hp" aria-hidden="true"><label>비워 두세요<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
-      <div class="agree">
-        <label class="chk"><input type="checkbox" name="agree" required><span>개인정보 수집 · 이용에 동의합니다 <i>*</i></span></label>
-        <details><summary>내용 보기</summary><p class="sub">수집 항목: 성함, 연락처, 설치 지역, 원하는 상품, 함께 상담할 장비, 상담 시간 <br>이용 목적: 상품 안내 및 상담 연락 <br>보관 기간: 상담 완료 후 1년 (이후 지체 없이 파기) <br>동의하지 않으실 수 있으나, 이 경우 상담 신청이 어렵습니다.</p></details>
-      </div>
-      <p class="ferr" role="alert" hidden>표시된 필수 항목을 확인해주세요.</p>
-      <button class="btn lp-btn wide submit" type="submit">상담 신청하기 <svg class="ico s"><use href="#i-arrow"/></svg></button>
-      <div class="fdone" role="status" hidden>
-        <svg class="ico"><use href="#i-check"/></svg>
-        <p class="tl">상담 신청이 접수되었습니다.</p>
-        <p class="sub">남겨주신 번호로 곧 연락드리겠습니다.</p>
-      </div>
-    </form>
+    <!-- include: consult-form -->
   </div>
 </section>

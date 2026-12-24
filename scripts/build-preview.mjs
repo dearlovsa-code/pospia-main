@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PAGES = { index: '1-홈', company: '2-회사소개', product: '3-제품소개', process: '4-가입절차', notice: '5-공지사항', promo: '6-프로모션', open: '7-오픈패키지', quote: '8-포스견적', event: '9-무료체험' };
+const PAGES = { index: '1-홈', company: '2-회사소개', product: '3-제품소개', process: '4-가입절차', notice: '5-공지사항', promo: '6-프로모션', open: '7-오픈패키지', quote: '8-포스견적', event: '9-무료체험', consult: '10-상담신청', link: '11-인스타링크' };
 const TYPES = { woff2: 'font/woff2', jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
 const cache = new Map();
 const dataUri = async rel => {
@@ -65,7 +65,7 @@ const site = await readFile(path.join(ROOT, 'assets/js/site.js'), 'utf8');
       if (hash) setTimeout(() => { const t = d.getElementById(hash); if (t) t.scrollIntoView(); }, 300);
       d.addEventListener('click', e => {
         const a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
-        const m = a.getAttribute('href').match(/^(index|company|product|process|notice|promo|open|quote|event)\\.html(?:#(.*))?$/);
+        const m = a.getAttribute('href').match(/^(index|company|product|process|notice|promo|open|quote|event|consult|link)\\.html(?:\\?[^#]*)?(?:#(.*))?$/);
         if (m) { e.preventDefault(); go(m[1], m[2] || ''); }
         else if (/^https?:|^mailto:|^tel:/.test(a.getAttribute('href'))) { e.preventDefault(); window.open(a.href, a.target === '_blank' ? '_blank' : '_top'); }
       });

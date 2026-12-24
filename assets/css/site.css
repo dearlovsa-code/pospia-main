@@ -3,8 +3,8 @@
    Four sizes only: --fs-xl (English display), --fs-l (Korean headings), --fs-m, --fs-s (16px body).
    Spacing in multiples of 4. Controls 40 / 48 / 56px. Icons 16 / 24 / 32px. */
 
-@font-face { font-family: "Pretendard"; font-weight: 400; font-display: swap; src: url(../fonts/Pretendard-Regular.bbe61b19.woff2) format("woff2"); }
-@font-face { font-family: "Pretendard"; font-weight: 700; font-display: swap; src: url(../fonts/Pretendard-Bold.3272e548.woff2) format("woff2"); }
+@font-face { font-family: "Pretendard"; font-weight: 400; font-display: swap; src: url(../fonts/Pretendard-Regular.7801ca65.woff2) format("woff2"); }
+@font-face { font-family: "Pretendard"; font-weight: 700; font-display: swap; src: url(../fonts/Pretendard-Bold.d94d3d8a.woff2) format("woff2"); }
 @font-face { font-family: "Italiana"; font-weight: 400; font-display: swap; src: url(../fonts/Italiana-Regular.latin.woff2) format("woff2"); }
 
 :root {
@@ -1195,3 +1195,46 @@ body:not(.lp) .more:hover::after { width: 72px; }
   .pm-form .q-wide .pill { flex: 1 1 100%; }
   .lp .kakao, .lp .kakao:not(.lift) { bottom: 16px; }
 }
+
+/* ===== 2026-12 consult improvements: home hero buttons, product consult buttons, phone action bar, consult form, Instagram link page ===== */
+.k-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 32px; }
+.k-cta .btn--line { color: #fff; }
+.pask { height: 48px; margin: 24px 24px 0 0; vertical-align: middle; }
+.mbar { display: none; }
+@media (max-width: 680px) {
+  .k-cta { margin-top: 24px; }
+  .k-cta .btn { flex: 1 1 100%; height: 48px; padding: 0 20px; }
+  body:not(.lp) .mbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 8px;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: rgba(251, 250, 247, .96); box-shadow: 0 -1px 0 var(--line); }
+  .mbar a { display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; border-radius: 999px; font-weight: 700; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+  .mbar a.go { background: var(--gold); box-shadow: none; }
+  .mbar .ico { width: 16px; height: 16px; }
+  body:not(.lp) { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  body:not(.lp) .kakao { display: none; }
+  body:not(.lp) .totop { bottom: calc(80px + env(safe-area-inset-bottom)); }
+  .k-hero { height: calc(100svh - 64px - env(safe-area-inset-bottom)); }
+}
+.cf-note { margin: 0; color: var(--lp-sub); line-height: 1.6; }
+.page-consult .lp-form.q-first { padding-bottom: var(--lp-sec); }
+.page-link .kakao { display: none; }
+.lk { display: flex; justify-content: center; min-height: 100svh; padding: 48px 20px 40px; }
+.lk-in { width: 100%; max-width: 480px; }
+.lk-logo { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.lk-logo .mark { width: 40px; height: auto; }
+.lk-logo .word { width: 104px; height: auto; }
+.lk h1 { margin: 32px 0 0; text-align: center; font-size: var(--lp-l); line-height: 1.3; }
+.lk-sub { margin: 8px 0 0; text-align: center; color: var(--lp-sub); }
+.lk-list { display: grid; gap: 12px; margin: 32px 0 0; padding: 0; list-style: none; }
+.lk-list a { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 16px; padding: 20px 24px; border-radius: 20px; background: var(--lp-2); transition: background-color .3s; }
+.lk-list a:hover { background: var(--lp-3); }
+.lk-list b { font-size: var(--lp-m); line-height: 1.3; }
+.lk-list span { grid-column: 1; margin-top: 4px; color: var(--lp-sub); }
+.lk-list .ico { grid-row: 1 / 3; grid-column: 2; }
+.lk-list .hl a { background: var(--lp-v); color: var(--lp-v-ink); }
+.lk-list .hl a:hover { background: #dcd3e0; }
+.lk-list .hl span { color: #4a4252; }
+.lk-tel { display: flex; flex-direction: column; align-items: center; margin-top: 24px; padding: 12px; font-size: var(--lp-m); font-weight: 700; }
+.lk-tel span { color: var(--lp-sub); font-size: 16px; font-weight: 400; }
+.lk-more { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; margin-top: 16px; }
+.lk-more a { display: inline-flex; align-items: center; min-height: 44px; color: var(--lp-sub); text-decoration: underline; text-underline-offset: 4px; }
+.lk-logo, a.lp-logo { min-height: 44px; }

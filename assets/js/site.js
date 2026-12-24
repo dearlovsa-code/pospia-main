@@ -30,6 +30,36 @@
     return v || '직접 방문';
   })();
 
+  // ---- what people press (전화 · 카카오톡 · 상담 버튼) and finished applications ----
+  // 1) Clicks are sent to the same Apps Script as the forms and land in the sheet's "클릭기록" tab
+  //    (event, button text, page, source; no personal data, no mail). 2) Every event is also pushed to
+  //    window.dataLayer and, if Google Analytics is switched on (GA4_ID in scripts/build.mjs), to gtag.
+  const LOG_URL = 'https://script.google.com/macros/s/AKfycbz3HSoWAbByOkE1scJj8zPe-a8gDvgagQPtom8863zhCRHE_ltOhp6m2io6Sxen9r78SQ/exec';
+  const isLocal = !/^https?:$/.test(location.protocol) || /^(localhost|127\.)/.test(location.hostname); // previews and tests send nothing
+  let lastHit = '';
+  const track = (event, label = '') => {
+    const params = { label: String(label).replace(/\s+/g, ' ').trim().slice(0, 60), page: location.pathname, source: SOURCE };
+    (window.dataLayer = window.dataLayer || []).push({ event: 'pospia_' + event, ...params });
+    if (window.gtag) window.gtag('event', event === 'lead' ? 'generate_lead' : 'click_' + event, params);
+    if (event === 'lead' || isLocal) return; // finished applications are already a row in the sheet
+    const key = event + params.label;
+    if (key === lastHit) return; lastHit = key; setTimeout(() => { if (lastHit === key) lastHit = ''; }, 2000);
+    // website=click: the old Apps Script (before the 2026-12 update) treats a filled 'website' as spam and ignores it,
+    // so clicks never turn into empty applications or alert mails there. The new script reads 'event' first.
+    const body = new URLSearchParams({ event, ...params, website: 'click' });
+    try { navigator.sendBeacon ? navigator.sendBeacon(LOG_URL, body) : fetch(LOG_URL, { method: 'POST', mode: 'no-cors', body, keepalive: true }); } catch (_) {}
+  };
+  const CONSULT = /(^|\/)(consult|promo|open|quote|event)(\.html)?([?#]|$)|#(pm-form|estimate)$/;
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href], [data-pop-open], [data-track]');
+    if (!a) return;
+    const href = a.getAttribute('href') || '', text = a.getAttribute('aria-label') || a.textContent;
+    if (a.dataset.track) track(a.dataset.track, text);
+    else if (href.startsWith('tel:')) track('tel', text);
+    else if (/pf\.kakao\.com/.test(href)) track('kakao', text);
+    else if (a.hasAttribute('data-pop-open') || CONSULT.test(href)) track('consult', text);
+  }, true);
+
   // ---- smooth scrolling ----
   // If the smooth scroller cannot run here (no animation frames, an embedded viewer, an error),
   // it switches itself off and the page falls back to the browser's own scrolling. Keep this safety net.
@@ -249,7 +279,7 @@
       const r = $$('input[type=radio], input[type=checkbox]', fs);
       fs.classList.toggle('bad', r.length > 0 && !r.some(i => i.checked));
     });
-    const finish = () => { est.classList.add('sent'); done.hidden = false; est.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+    const finish = () => { est.classList.add('sent'); done.hidden = false; est.scrollIntoView({ block: 'center', behavior: 'smooth' }); track('lead', '홈 무료 견적'); };
     est.addEventListener('change', () => { checkOne(); if (est.classList.contains('tried')) { markSets(); err.hidden = est.checkValidity(); } });
     est.addEventListener('submit', async e => {
       e.preventDefault();
@@ -340,14 +370,37 @@
         : '네 가지를 모두 함께하면 <b>포스 또는 키오스크 지원</b>';
     };
     picks.forEach(i => i.addEventListener('change', show));
-    $('#combo-go').addEventListener('click', syncForm);
+    $('#combo-go').addEventListener('click', () => {
+      const f = $('#pm-form-el'), cur = f && $('input[name=ctype]:checked', f);
+      const want = cur && cur.value !== '통신 상담' ? '결제기기 + 통신 상담' : '통신 상담';
+      const r = f && $(`input[name=ctype][value="${want}"]`, f);
+      if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
+      syncForm();
+    });
   }
   const pmf = $('#pm-form-el');
   if (pmf) {
     const err = $('.ferr', pmf), done = $('.fdone', pmf);
     const need = $$('[data-need-one]', pmf);
-    const checkOne = () => need.forEach(g => { const c = $$('input[type=checkbox]', g); c.forEach(i => i.setCustomValidity('')); if (!c.some(i => i.checked) && c[0]) c[0].setCustomValidity('상품을 하나 이상 선택해주세요.'); });
-    const mark = () => $$('.fset', pmf).forEach(fs => { const g = $('[data-need-one]', fs); if (g) fs.classList.toggle('bad', !$$('input', g).some(i => i.checked)); });
+    const checkOne = () => need.forEach(g => { const c = $$('input[type=checkbox]:not(:disabled)', g); c.forEach(i => i.setCustomValidity('')); if (!c.some(i => i.checked) && c[0]) c[0].setCustomValidity('상품을 하나 이상 선택해주세요.'); });
+    const mark = () => $$('.fset', pmf).forEach(fs => { const g = $('[data-need-one]', fs); if (g) fs.classList.toggle('bad', !fs.hidden && !$$('input', g).some(i => i.checked)); });
+    // consult form (src/partials/consult-form.html): show only the groups the chosen purpose needs.
+    // Hidden groups are disabled, so they are neither checked nor sent. Links can preselect:
+    //   ?type=device|net|both  ?stage=new|replace  ?device=포스|카드단말기|키오스크|테이블오더
+    const groups = $$('[data-for]', pmf);
+    if (groups.length) {
+      const NEED = { '결제기기 상담': ['device'], '통신 상담': ['net'], '결제기기 + 통신 상담': ['device', 'net'] };
+      const show = () => {
+        const c = $('input[name=ctype]:checked', pmf), on = c ? NEED[c.value] || [] : [];
+        groups.forEach(g => { const v = on.includes(g.dataset.for); g.hidden = !v; $$('input', g).forEach(i => { i.disabled = !v; }); });
+      };
+      const q = new URLSearchParams(location.search), pick = (name, val) => { const r = val && $(`input[name=${name}][value="${val}"]`, pmf); if (r) r.checked = true; };
+      pick('ctype', { device: '결제기기 상담', net: '통신 상담', both: '결제기기 + 통신 상담' }[q.get('type')]);
+      pick('stage', { new: '신규 오픈', replace: '기존 매장 교체' }[q.get('stage')]);
+      if (q.get('device')) { pick('devices', q.get('device')); if (!$('input[name=ctype]:checked', pmf)) pick('ctype', '결제기기 상담'); }
+      pmf.addEventListener('change', e => { if (e.target.name === 'ctype') show(); });
+      show();
+    }
     checkOne();
     pmf.addEventListener('change', () => { checkOne(); if (pmf.classList.contains('tried')) { mark(); err.hidden = pmf.checkValidity(); } });
     pmf.addEventListener('submit', e => {
@@ -355,7 +408,7 @@
       if (!pmf.checkValidity()) { err.hidden = false; const f = $('input:invalid', pmf); if (f) { f.closest('.fset, .fld, .agree').scrollIntoView({ block: 'center', behavior: 'smooth' }); f.focus({ preventScroll: true }); } return; }
       err.hidden = true;
       // answers go to the user's Google Sheet through its Apps Script web app (scripts/promo-apps-script.gs)
-      const finish = () => { pmf.classList.add('sent'); done.hidden = false; pmf.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+      const finish = () => { pmf.classList.add('sent'); done.hidden = false; pmf.scrollIntoView({ block: 'center', behavior: 'smooth' }); track('lead', (pmf.elements.ctype && pmf.elements.ctype.value) || location.pathname); };
       if (pmf.elements.website.value) { finish(); return; } // a bot filled the hidden field
       const data = new URLSearchParams(new FormData(pmf)); data.delete('agree'); data.append('page', location.pathname || 'promo'); data.append('source', SOURCE);
       const btn = $('.submit', pmf); btn.disabled = true;

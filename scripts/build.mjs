@@ -19,6 +19,9 @@ const SITE_URL = 'https://xn--hy1b74g1qjdlpr8c.kr';
 // Ownership codes from Naver Search Advisor / Google Search Console (the content="…" part of their meta tag).
 // Leave empty until the user sends them; the tag is only written when a code is set.
 const VERIFY = { naver: 'f3e0f6e3a0be95a3aafe68be7b4172202f046b53', google: '' };
+// Google Analytics 4 (optional): paste the measurement ID (G-XXXXXXXXXX) from analytics.google.com to switch it on.
+// site.js then also sends click_tel / click_kakao / click_consult / generate_lead events there. Empty = not loaded.
+const GA4_ID = '';
 const urlFor = file => SITE_URL + (file === 'index.html' ? '/' : '/' + path.basename(file, '.html'));
 const ORG_JSONLD = {
   '@context': 'https://schema.org', '@type': 'LocalBusiness', name: '포스피아', alternateName: 'POSPIA', legalName: '(주)포스피아',
@@ -27,7 +30,7 @@ const ORG_JSONLD = {
   telephone: '+82-1577-7107', email: 'pos-pia@naver.com', faxNumber: '+82-31-525-5202',
   address: { '@type': 'PostalAddress', streetAddress: '강남로 7, 아트프라자 901호', addressLocality: '용인시 기흥구', addressRegion: '경기도', postalCode: '16977', addressCountry: 'KR' },
   openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '09:30', closes: '18:30' }],
-  sameAs: ['https://blog.naver.com/pos-pia', 'http://pf.kakao.com/_KFGBn', 'https://taxrefund.pos-pia.workers.dev/'],
+  sameAs: ['https://blog.naver.com/pos-pia', 'http://pf.kakao.com/_KFGBn', 'https://taxrefund.pos-pia.workers.dev/', 'https://www.instagram.com/pospia.toon/'],
 };
 
 for (const file of (await readdir(path.join(ROOT, 'src/pages'))).filter(f => f.endsWith('.html'))) {
@@ -36,6 +39,8 @@ for (const file of (await readdir(path.join(ROOT, 'src/pages'))).filter(f => f.e
   if (!m) throw new Error(file + ': missing <!-- title: ... --> line');
   const meta = Object.fromEntries(m[1].split('|').map(s => s.trim().split(/:\s*/)).map(([k, ...v]) => [k, v.join(':').trim()]));
   src = src.slice(m[0].length);
+  // <!-- include: name --> pastes src/partials/name.html (e.g. the shared consultation form used by /promo and /consult)
+  for (const [tag, name] of [...src.matchAll(/<!-- include: ([\w-]+) -->/g)]) src = src.replace(tag, await part(name));
   const landing = meta.layout === 'landing'; // ad landing pages: logo + one consult button, no menu, slim footer
   const hdr = landing ? lpHeader : header.replace(new RegExp(`<li data-nav="${meta.nav}">`), `<li data-nav="${meta.nav}" class="cur">`);
   const html = `<!doctype html>
@@ -55,7 +60,9 @@ for (const file of (await readdir(path.join(ROOT, 'src/pages'))).filter(f => f.e
 <meta name="naver-site-verification" content="${VERIFY.naver}">` : ''}${VERIFY.google ? `
 <meta name="google-site-verification" content="${VERIFY.google}">` : ''}${file === 'index.html' ? `
 <script type="application/ld+json">${JSON.stringify(ORG_JSONLD)}</script>` : ''}
-<meta name="theme-color" content="#1c1b19">
+${GA4_ID ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA4_ID}"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA4_ID}')</script>
+` : ''}<meta name="theme-color" content="#1c1b19">
 <link rel="icon" href="assets/logo/pospia-mark-navy.png">
 <link rel="preload" href="assets/fonts/@@FONT_REGULAR@@" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/Italiana-Regular.latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -83,7 +90,7 @@ ${landing ? lpFooter : footer}
 for (const [file, html] of built) await writeFile(path.join(ROOT, file), html.replace('@@FONT_REGULAR@@', 'Pretendard-Regular.subset.woff2'));
 { // sitemap.xml + robots.txt (both public: they are not in .assetsignore)
   const day = new Date().toISOString().slice(0, 10);
-  const order = ['index.html', 'company.html', 'product.html', 'process.html', 'notice.html', 'open.html', 'promo.html'];
+  const order = ['index.html', 'company.html', 'product.html', 'process.html', 'notice.html', 'consult.html', 'open.html', 'promo.html'];
   const files = built.map(([f]) => f).sort((a, b) => (order.indexOf(a) + 99) % 99 - (order.indexOf(b) + 99) % 99);
   const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     files.map(f => `  <url><loc>${urlFor(f)}</loc><lastmod>${day}</lastmod><priority>${f === 'index.html' ? '1.0' : '0.8'}</priority></url>`).join('\n') + '\n</urlset>\n';
@@ -91,7 +98,7 @@ for (const [file, html] of built) await writeFile(path.join(ROOT, file), html.re
   await writeFile(path.join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
   console.log('sitemap.xml, robots.txt written');
 }
-execFileSync('python3', ['-I', path.join(ROOT, 'scripts', 'subset-fonts.py')], { stdio: 'inherit' });
+execFileSync('python3', ['-P', path.join(ROOT, 'scripts', 'subset-fonts.py')], { stdio: 'inherit' });
 const css = await readFile(path.join(ROOT, 'assets/css/site.css'), 'utf8');
 const regular = css.match(/fonts\/(Pretendard-Regular\.[^)]+\.woff2)/)[1];
 for (const [file, html0] of built) {
