@@ -96,7 +96,8 @@
 - **익일입금 광고 랜딩(2026-12-25, `src/pages/nextday.html` → `/nextday`, 메뉴에 없음, 검토 브랜치 `nextday-landing`)**: 인스타 익일입금 릴스 광고 전용(광고 클릭 444·방문 420인데 상담 0 → 광고와 맞는 페이지).
   광고 주소 `https://xn--hy1b74g1qjdlpr8c.kr/nextday?from=insta_nextday&utm_source=instagram&utm_medium=paid_social&utm_campaign=nextday`.
   사용자 디자인 지정: 바탕 #1c1b19 · 글자 #f0eee9 · 강조 #d6cd94(상담 버튼)·#e9e3ec·#2f4152(이용 조건 칸) · 글자 크기 3종(`--nd-l`·`--fs-m`·16px) · 400/700 · 자간 -0.025em · 행간 1.4 · 왼쪽 정렬 · 물결·그라데이션·이모지·아이콘 줄 없음. 스타일은 site.css 끝 `.page-nextday`/`.nd-` 블록.
-  구성: 첫 화면(광고 문구 그대로 + 상담 버튼·전화) → 매출은 오늘, 입금은 며칠 뒤(이용 대상·이용 조건 칸) → 3단계 → 회사 소개 + 실제 설치 사진 3장(tera-pos·tera-kiosk·adams-tableorder) + 협력 브랜드 로고 7개 → 신청서(+포피 popi-greet, 전화·카카오) → 아래 고정 띠(전화·상담받기, 신청서가 보이면 숨김). 떠 있는 카카오 버튼은 이 페이지에서 숨김.
+  구성(2026-12-25 사용자 요청 "쓸데없는 내용 없애고 바로 상담 신청"): **첫 화면 = 광고 문구 + 신청서**(PC는 왼쪽 문구·오른쪽 신청서, 휴대폰은 문구 바로 아래 신청서). 신청서 머리에 포피 얼굴 작은 원(`assets/img/popi-face.webp`, popi-greet에서 잘라 냄, 48px) + "익일입금 상담 신청 / 담당자가 직접 연락드립니다", 아래 전화·카카오 글자 링크.
+  스크롤하면 부가 정보: 매출은 오늘, 입금은 며칠 뒤(이용 대상·이용 조건 칸) → 3단계. **설치사례 사진·협력 브랜드 로고·회사 소개·큰 포피 그림은 사용자 요청으로 뺌.** 아래 고정 띠(전화·상담받기)는 첫 화면을 지나면 나타남. 떠 있는 카카오 버튼은 이 페이지에서 숨김.
   **수수료·입금 시점·휴일 입금·혜택은 자료에 없어 쓰지 않음** — "상담에서 매장별로 안내". 피숑 그림 파일은 이 저장소에 없음(사용자에게 받으면 넣기, 새로 그리지 말 것).
   신청서 `#nd-form-el`: name(성함 또는 상호명)·tel·agree + 숨은 ctype=익일입금 상담. **CORS로 보내 Apps Script의 "ok" 답을 받았을 때만** 완료·`lead` 기록(Meta는 이때만 Lead). 같은 번호 30분 안 재전송 안 함(localStorage `pospia-nd-sent`), 실패하면 전화·카카오 안내.
   추적: 방문 `view`, 작성 시작 `form_start`, 상담 버튼 `consult`, 전화·카카오 → 클릭기록 탭(새 Apps Script의 CLICK_NAMES). `site.js` `UTM`(utm_* 다섯 개를 한 줄로 30일 기억, localStorage `pospia-utm`)을 nextday·상담 신청서가 `utm`으로 보냄 → 시트 14번째 칸 "UTM".
