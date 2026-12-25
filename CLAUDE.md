@@ -93,6 +93,15 @@
   - **추적**: `site.js` `track()` — 클릭(전화 `tel:`, 카카오 `pf.kakao.com`, 상담 링크·#pm-form·#estimate·팝업 열기)과 신청 완료(lead)를 `dataLayer`에 넣고, `build.mjs`의 `GA4_ID`가 있으면 gtag로도 보냄(지금은 비어 있음). localhost·미리보기 파일에서는 클릭 기록을 보내지 않음.
   - 바닥글·`/link`에 포피툰 인스타 `https://www.instagram.com/pospia.toon/`(JSON-LD sameAs에도).
   - **설치사례 자동 업데이트가 2026-11-13부터 실패**하던 것 고침: `build.mjs`가 글꼴 스크립트를 `python3 -I`로 실행 → GitHub Actions에서 사용자 폴더의 fontTools를 못 찾음. `-P`로 바꿈(2026-12-24 수동 실행 성공 확인).
+- **익일입금 광고 랜딩(2026-12-25, `src/pages/nextday.html` → `/nextday`, 메뉴에 없음, 검토 브랜치 `nextday-landing`)**: 인스타 익일입금 릴스 광고 전용(광고 클릭 444·방문 420인데 상담 0 → 광고와 맞는 페이지).
+  광고 주소 `https://xn--hy1b74g1qjdlpr8c.kr/nextday?from=insta_nextday&utm_source=instagram&utm_medium=paid_social&utm_campaign=nextday`.
+  사용자 디자인 지정: 바탕 #1c1b19 · 글자 #f0eee9 · 강조 #d6cd94(상담 버튼)·#e9e3ec·#2f4152(이용 조건 칸) · 글자 크기 3종(`--nd-l`·`--fs-m`·16px) · 400/700 · 자간 -0.025em · 행간 1.4 · 왼쪽 정렬 · 물결·그라데이션·이모지·아이콘 줄 없음. 스타일은 site.css 끝 `.page-nextday`/`.nd-` 블록.
+  구성: 첫 화면(광고 문구 그대로 + 상담 버튼·전화) → 매출은 오늘, 입금은 며칠 뒤(이용 대상·이용 조건 칸) → 3단계 → 회사 소개 + 실제 설치 사진 3장(tera-pos·tera-kiosk·adams-tableorder) + 협력 브랜드 로고 7개 → 신청서(+포피 popi-greet, 전화·카카오) → 아래 고정 띠(전화·상담받기, 신청서가 보이면 숨김). 떠 있는 카카오 버튼은 이 페이지에서 숨김.
+  **수수료·입금 시점·휴일 입금·혜택은 자료에 없어 쓰지 않음** — "상담에서 매장별로 안내". 피숑 그림 파일은 이 저장소에 없음(사용자에게 받으면 넣기, 새로 그리지 말 것).
+  신청서 `#nd-form-el`: name(성함 또는 상호명)·tel·agree + 숨은 ctype=익일입금 상담. **CORS로 보내 Apps Script의 "ok" 답을 받았을 때만** 완료·`lead` 기록(Meta는 이때만 Lead). 같은 번호 30분 안 재전송 안 함(localStorage `pospia-nd-sent`), 실패하면 전화·카카오 안내.
+  추적: 방문 `view`, 작성 시작 `form_start`, 상담 버튼 `consult`, 전화·카카오 → 클릭기록 탭(새 Apps Script의 CLICK_NAMES). `site.js` `UTM`(utm_* 다섯 개를 한 줄로 30일 기억, localStorage `pospia-utm`)을 nextday·상담 신청서가 `utm`으로 보냄 → 시트 14번째 칸 "UTM".
+  **시험 모드** `?test=1`(sessionStorage `pospia-test`): 신청에 `test=1`을 붙여 "테스트접수" 탭으로(메일 없음), 클릭·방문 기록·GA·Meta 안 보냄. 새 Apps Script 배포 전에는 test 표시가 무시되어 실제 탭·메일로 가니 그 전엔 시험 접수 금지.
+  `build.mjs` `META_PIXEL_ID`(비어 있음): 넣으면 모든 페이지에 픽셀 기본 코드(PageView) 한 번. 2026-12-25 확인 당시 사이트에 Meta 픽셀·GA4 모두 없었음(GA4_ID도 비어 있음).
 - **포스 견적 랜딩(2026-11-25, `src/pages/quote.html` → `/quote`, 메뉴에 없음)**: 사용자가 구글 폼 대신 홈페이지로 원함. 프로모션과 같은 틀(`layout: landing`).
   가격(사용자 지정): 임대 신규 세트 월 3만원·중고 세트 월 2만원(부가세 별도, 세트=포스·유선 카드단말기·금전함·키보드·마우스) / 구매 신규 90만원·중고 60만원(**부가세 포함**, 스페어 단말기·멀티패드(토스프론트/네이버페이 커넥트)·키보드·마우스 무상).
   구성(2026-11-25 사용자 요청으로 줄임): **상단바(로고 + 전화) → 견적 신청서("포스 견적, 지금 신청하세요", h1) → 필요 서류 + 보내실 곳**(pos-pia@naver.com / 문자 010-9884-7107)만. 히어로·가격 카드·FAQ는 뺌 — 가격은 폼 보기에, 부가세·무상 지원은 보기 제목 옆 작은 글씨로.

@@ -30,6 +30,21 @@
     return v || '직접 방문';
   })();
 
+  // UTM tags (utm_source · utm_medium · utm_campaign · utm_content · utm_term) are kept as one line for 30 days and sent with
+  // the consult forms, so the sheet shows exactly which ad brought the application. Example: "source=instagram, medium=paid_social, campaign=nextday"
+  const UTM = (() => {
+    const KEY = 'pospia-utm', q = new URLSearchParams(location.search);
+    const v = ['source', 'medium', 'campaign', 'content', 'term'].map(k => q.get('utm_' + k) ? k + '=' + q.get('utm_' + k).trim() : '').filter(Boolean).join(', ').slice(0, 160);
+    try {
+      if (v) { localStorage.setItem(KEY, JSON.stringify({ v, t: Date.now() })); return v; }
+      const old = JSON.parse(localStorage.getItem(KEY) || 'null'); if (old && Date.now() - old.t < 30 * 864e5) return old.v;
+    } catch (_) {}
+    return '';
+  })();
+  // Test mode: open a page with ?test=1 → applications go to the sheet's "테스트접수" tab (no alert mail, new Apps Script),
+  // and clicks / visits are not recorded. Remembered for this browser tab only.
+  const TEST = (() => { try { if (new URLSearchParams(location.search).get('test') === '1') sessionStorage.setItem('pospia-test', '1'); return sessionStorage.getItem('pospia-test') === '1'; } catch (_) { return false; } })();
+
   // ---- what people press (전화 · 카카오톡 · 상담 버튼) and finished applications ----
   // 1) Clicks are sent to the same Apps Script as the forms and land in the sheet's "클릭기록" tab
   //    (event, button text, page, source; no personal data, no mail). 2) Every event is also pushed to
@@ -37,10 +52,19 @@
   const LOG_URL = 'https://script.google.com/macros/s/AKfycbz3HSoWAbByOkE1scJj8zPe-a8gDvgagQPtom8863zhCRHE_ltOhp6m2io6Sxen9r78SQ/exec';
   const isLocal = !/^https?:$/.test(location.protocol) || /^(localhost|127\.)/.test(location.hostname); // previews and tests send nothing
   let lastHit = '';
-  const track = (event, label = '') => {
+  const track = (event, label = '', confirmed = false) => {
     const params = { label: String(label).replace(/\s+/g, ' ').trim().slice(0, 60), page: location.pathname, source: SOURCE };
     (window.dataLayer = window.dataLayer || []).push({ event: 'pospia_' + event, ...params });
-    if (window.gtag) window.gtag('event', event === 'lead' ? 'generate_lead' : 'click_' + event, params);
+    if (TEST) return; // ?test=1 visits are never counted
+    if (window.gtag) window.gtag('event', event === 'lead' ? 'generate_lead' : event === 'view' ? 'landing_view' : 'click_' + event, params);
+    // Meta pixel (META_PIXEL_ID in scripts/build.mjs; its base code already sends PageView). 'Lead' only for applications
+    // the Apps Script confirmed (confirmed = true, /nextday), so ads are never credited with a failed or unconfirmed send.
+    if (window.fbq) {
+      if (event === 'lead') { if (confirmed) window.fbq('track', 'Lead', { content_name: params.label }); }
+      else if (event === 'tel' || event === 'kakao') window.fbq('track', 'Contact', { content_name: event });
+      else if (event === 'consult') window.fbq('trackCustom', 'ConsultClick', { content_name: params.label });
+      else if (event === 'form_start') window.fbq('trackCustom', 'FormStart', { content_name: params.label });
+    }
     if (event === 'lead' || isLocal) return; // finished applications are already a row in the sheet
     const key = event + params.label;
     if (key === lastHit) return; lastHit = key; setTimeout(() => { if (lastHit === key) lastHit = ''; }, 2000);
@@ -49,7 +73,7 @@
     const body = new URLSearchParams({ event, ...params, website: 'click' });
     try { navigator.sendBeacon ? navigator.sendBeacon(LOG_URL, body) : fetch(LOG_URL, { method: 'POST', mode: 'no-cors', body, keepalive: true }); } catch (_) {}
   };
-  const CONSULT = /(^|\/)(consult|promo|open|quote|event)(\.html)?([?#]|$)|#(pm-form|estimate)$/;
+  const CONSULT = /(^|\/)(consult|promo|open|quote|event|nextday)(\.html)?([?#]|$)|#(pm-form|estimate|nd-form)$/;
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href], [data-pop-open], [data-track]');
     if (!a) return;
@@ -410,7 +434,7 @@
       // answers go to the user's Google Sheet through its Apps Script web app (scripts/promo-apps-script.gs)
       const finish = () => { pmf.classList.add('sent'); done.hidden = false; pmf.scrollIntoView({ block: 'center', behavior: 'smooth' }); track('lead', (pmf.elements.ctype && pmf.elements.ctype.value) || location.pathname); };
       if (pmf.elements.website.value) { finish(); return; } // a bot filled the hidden field
-      const data = new URLSearchParams(new FormData(pmf)); data.delete('agree'); data.append('page', location.pathname || 'promo'); data.append('source', SOURCE);
+      const data = new URLSearchParams(new FormData(pmf)); data.delete('agree'); data.append('page', location.pathname || 'promo'); data.append('source', SOURCE); if (UTM) data.append('utm', UTM); if (TEST) data.append('test', '1');
       const btn = $('.submit', pmf); btn.disabled = true;
       fetch(pmf.action, { method: 'POST', mode: 'no-cors', body: data })
         .then(finish)
@@ -418,6 +442,53 @@
     });
     const sticky = $('.pm-sticky'), fsec = $('#pm-form');
     if (sticky && fsec) new IntersectionObserver(es => es.forEach(x => sticky.classList.toggle('hide', x.isIntersecting)), { threshold: .05 }).observe(fsec);
+  }
+
+  // ---- nextday landing (/nextday, 익일입금 광고): name + phone + consent only, consult type fixed to "익일입금 상담".
+  // Sent with a readable (CORS) request: only the Apps Script's "ok" reply counts as received, so the thank-you message and
+  // the 'lead' conversion appear only for applications that really reached the sheet. The same phone number within 30 minutes
+  // is not sent again (double taps, back button), and a failed send says so with phone / KakaoTalk as the way out.
+  const ndf = $('#nd-form-el');
+  if (ndf) {
+    track('view', '익일입금 랜딩');
+    const err = $('.ferr', ndf), done = $('.fdone', ndf), btn = $('.submit', ndf), KEY = 'pospia-nd-sent';
+    let started = false, busy = false;
+    ndf.addEventListener('focusin', () => { if (!started) { started = true; track('form_start', '익일입금 신청서'); } });
+    ndf.addEventListener('input', () => { if (ndf.classList.contains('tried')) err.hidden = ndf.checkValidity(); });
+    const finish = (again) => {
+      ndf.classList.add('sent'); done.hidden = false;
+      if (again) $('.nd-done-t', done).textContent = '이미 접수된 번호입니다.';
+      ndf.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    };
+    const fail = () => {
+      err.innerHTML = '신청이 전송되지 않았습니다. 잠시 후 다시 눌러 주시거나 <a href="tel:15777107">1577-7107</a> · <a href="http://pf.kakao.com/_KFGBn/chat" target="_blank" rel="noopener">카카오톡</a>으로 연락 주세요.';
+      err.hidden = false; busy = false; btn.disabled = false; btn.textContent = '익일입금 상담 신청하기';
+    };
+    ndf.addEventListener('submit', e => {
+      e.preventDefault(); if (busy) return;
+      ndf.classList.add('tried');
+      if (!ndf.checkValidity()) { err.textContent = '표시된 필수 항목을 확인해주세요.'; err.hidden = false; const f = $('input:invalid', ndf); if (f) f.focus(); return; }
+      err.hidden = true;
+      if (ndf.elements.website.value) { finish(); return; } // a bot filled the hidden field
+      const tel = ndf.elements.tel.value.replace(/\D/g, '');
+      try { const old = JSON.parse(localStorage.getItem(KEY) || 'null'); if (old && old.tel === tel && Date.now() - old.t < 30 * 6e4) { finish(true); return; } } catch (_) {}
+      const data = new URLSearchParams(new FormData(ndf)); data.delete('agree');
+      data.append('page', location.pathname || '/nextday'); data.append('source', SOURCE);
+      if (UTM) data.append('utm', UTM); if (TEST) data.append('test', '1');
+      busy = true; btn.disabled = true; btn.textContent = '보내는 중…';
+      const ctl = window.AbortController ? new AbortController() : null, timer = setTimeout(() => ctl && ctl.abort(), 20000);
+      fetch(ndf.action, { method: 'POST', body: data, signal: ctl ? ctl.signal : undefined })
+        .then(r => r.text())
+        .then(t => {
+          clearTimeout(timer);
+          if (t.trim() !== 'ok') throw new Error('not ok');
+          try { localStorage.setItem(KEY, JSON.stringify({ tel, t: Date.now() })); } catch (_) {}
+          finish(); track('lead', '익일입금 상담', true);
+        })
+        .catch(() => { clearTimeout(timer); fail(); });
+    });
+    const bar = $('.nd-bar'), fsec = $('#nd-form');
+    if (bar && fsec && window.IntersectionObserver) new IntersectionObserver(es => es.forEach(x => bar.classList.toggle('hide', x.isIntersecting)), { threshold: .05 }).observe(fsec);
   }
 
   // ---- open-package landing: "이 구성으로 상담하기" ticks the matching items in the form ----

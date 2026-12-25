@@ -22,6 +22,9 @@ const VERIFY = { naver: 'f3e0f6e3a0be95a3aafe68be7b4172202f046b53', google: '' }
 // Google Analytics 4 (optional): paste the measurement ID (G-XXXXXXXXXX) from analytics.google.com to switch it on.
 // site.js then also sends click_tel / click_kakao / click_consult / generate_lead events there. Empty = not loaded.
 const GA4_ID = '';
+// Meta(인스타·페이스북) 픽셀 ID (숫자). 비어 있으면 픽셀을 넣지 않는다. 넣으면 모든 페이지에 기본 코드(PageView)가 한 번만 들어가고,
+// site.js가 전화·카카오(Contact), 상담 버튼(ConsultClick), 양식 작성 시작(FormStart), 접수 확인된 신청(Lead, /nextday)을 보낸다.
+const META_PIXEL_ID = '';
 const urlFor = file => SITE_URL + (file === 'index.html' ? '/' : '/' + path.basename(file, '.html'));
 const ORG_JSONLD = {
   '@context': 'https://schema.org', '@type': 'LocalBusiness', name: '포스피아', alternateName: 'POSPIA', legalName: '(주)포스피아',
@@ -62,6 +65,7 @@ for (const file of (await readdir(path.join(ROOT, 'src/pages'))).filter(f => f.e
 <script type="application/ld+json">${JSON.stringify(ORG_JSONLD)}</script>` : ''}
 ${GA4_ID ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA4_ID}"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA4_ID}')</script>
+` : ''}${META_PIXEL_ID ? `<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${META_PIXEL_ID}');fbq('track','PageView')</script>
 ` : ''}<meta name="theme-color" content="#1c1b19">
 <link rel="icon" href="assets/logo/pospia-mark-navy.png">
 <link rel="preload" href="assets/fonts/@@FONT_REGULAR@@" as="font" type="font/woff2" crossorigin>
@@ -90,7 +94,7 @@ ${landing ? lpFooter : footer}
 for (const [file, html] of built) await writeFile(path.join(ROOT, file), html.replace('@@FONT_REGULAR@@', 'Pretendard-Regular.subset.woff2'));
 { // sitemap.xml + robots.txt (both public: they are not in .assetsignore)
   const day = new Date().toISOString().slice(0, 10);
-  const order = ['index.html', 'company.html', 'product.html', 'process.html', 'notice.html', 'consult.html', 'open.html', 'promo.html'];
+  const order = ['index.html', 'company.html', 'product.html', 'process.html', 'notice.html', 'consult.html', 'open.html', 'promo.html', 'nextday.html'];
   const files = built.map(([f]) => f).sort((a, b) => (order.indexOf(a) + 99) % 99 - (order.indexOf(b) + 99) % 99);
   const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     files.map(f => `  <url><loc>${urlFor(f)}</loc><lastmod>${day}</lastmod><priority>${f === 'index.html' ? '1.0' : '0.8'}</priority></url>`).join('\n') + '\n</urlset>\n';
