@@ -93,7 +93,7 @@
   - **추적**: `site.js` `track()` — 클릭(전화 `tel:`, 카카오 `pf.kakao.com`, 상담 링크·#pm-form·#estimate·팝업 열기)과 신청 완료(lead)를 `dataLayer`에 넣고, `build.mjs`의 `GA4_ID`가 있으면 gtag로도 보냄(지금은 비어 있음). localhost·미리보기 파일에서는 클릭 기록을 보내지 않음.
   - 바닥글·`/link`에 포피툰 인스타 `https://www.instagram.com/pospia.toon/`(JSON-LD sameAs에도).
   - **설치사례 자동 업데이트가 2026-11-13부터 실패**하던 것 고침: `build.mjs`가 글꼴 스크립트를 `python3 -I`로 실행 → GitHub Actions에서 사용자 폴더의 fontTools를 못 찾음. `-P`로 바꿈(2026-12-24 수동 실행 성공 확인).
-- **익일입금 광고 랜딩(2026-12-25, `src/pages/nextday.html` → `/nextday`, 메뉴에 없음, 검토 브랜치 `nextday-landing`)**: 인스타 익일입금 릴스 광고 전용(광고 클릭 444·방문 420인데 상담 0 → 광고와 맞는 페이지).
+- **익일입금 광고 랜딩(2026-12-25, `src/pages/nextday.html` → `/nextday`, 메뉴에 없음, 2026-12-26 사이트 반영 · 사용자가 Apps Script 새 버전 배포 완료)**: 인스타 익일입금 릴스 광고 전용(광고 클릭 444·방문 420인데 상담 0 → 광고와 맞는 페이지).
   광고 주소 `https://xn--hy1b74g1qjdlpr8c.kr/nextday?from=insta_nextday&utm_source=instagram&utm_medium=paid_social&utm_campaign=nextday`.
   사용자 디자인 지정: 바탕 #1c1b19 · 글자 #f0eee9 · 강조 #d6cd94(상담 버튼)·#e9e3ec·#2f4152(이용 조건 칸) · 글자 크기 3종(`--nd-l`·`--fs-m`·16px) · 400/700 · 자간 -0.025em · 행간 1.4 · 왼쪽 정렬 · 물결·그라데이션·이모지·아이콘 줄 없음. 스타일은 site.css 끝 `.page-nextday`/`.nd-` 블록.
   구성(2026-12-25 사용자 요청 "쓸데없는 내용 없애고 바로 상담 신청"): **첫 화면 = 광고 문구 + 신청서**(PC는 왼쪽 문구·오른쪽 신청서, 휴대폰은 문구 바로 아래 신청서). 신청서 머리에 포피 얼굴 작은 원(`assets/img/popi-face.webp`, popi-greet에서 잘라 냄, 48px) + "익일입금 상담 신청 / 담당자가 직접 연락드립니다", 아래 전화·카카오 글자 링크.
