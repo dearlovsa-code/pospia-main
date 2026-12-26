@@ -1314,3 +1314,48 @@ body:not(.lp) .more:hover::after { width: 72px; }
 @media (max-width: 680px) { .nd-hero { padding: 24px 0 48px; } .nd-tag { margin-bottom: 8px; } .nd-sub { margin-top: 12px; } .nd-hero .nd-form { padding: 20px; } }
 .nd-fhead { margin-bottom: 0; }
 .nd-bar.hide { transform: translateY(calc(100% + 48px)); }
+
+/* 2026-12-26 nextday v2: gold "다음 날 입금", tighter phone first screen (button in view at 390×844), real install cases, FAQ */
+.nd-h1 em { font-style: normal; color: var(--nd-gold); }
+.nd-cases .nd-case-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 40px 0 0; padding: 0; list-style: none; }
+.nd-case-list a { display: grid; gap: 4px; color: var(--lp-ink); }
+.nd-case-list img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 20px; margin-bottom: 12px; background: var(--lp-2); }
+.nd-case-list b { font-weight: 700; }
+.nd-case-list span { color: var(--lp-sub); }
+.nd-case-list a:hover b { color: var(--nd-gold); }
+.nd-more { display: inline-flex; align-items: center; height: 48px; margin-top: 32px; padding: 0 24px; border: 1px solid #6b665d; border-radius: 12px; color: var(--lp-ink); font-weight: 400; transition: border-color .2s, color .2s; }
+.nd-more:hover { border-color: var(--nd-gold); color: var(--nd-gold); }
+.nd-faqs summary { font-size: 16px; min-height: 64px; }
+.nd-faqs details p { font-size: 16px; }
+@media (max-width: 680px) {
+  .page-nextday .lp-top { padding-top: 8px; }
+  .page-nextday .lp-top .lp-logo .mark { height: 32px; width: auto; }
+  .page-nextday .lp-top .lp-logo .word { height: 16px; width: auto; }
+  .page-nextday .lp-top .tel { min-height: 44px; }
+  .nd-hero { padding: 12px 0 40px; }
+  .nd-hgrid { gap: 16px; }
+  .nd-tag { margin-bottom: 4px; }
+  .nd-sub { margin-top: 8px; }
+  .nd-hero .nd-form { padding: 16px; }
+  .nd-fhead { gap: 12px; }
+  .nd-fhead img { width: 40px; height: 40px; }
+  .nd-form .fgrid { gap: 8px; margin-top: 12px; }
+  .nd-form .fld { gap: 4px; }
+  .nd-form .fld input { height: 48px; }
+  .nd-form .agree { margin-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .nd-form .agree .chk { min-height: 44px; }
+  .nd-form .agree details summary { min-height: 44px; }
+  .nd-form .agree details[open] { flex-basis: 100%; }
+  .nd-form .submit { margin-top: 8px; }
+  .nd-alt { margin-top: 0; }
+  .nd-cases .nd-case-list { grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 24px; }
+  .nd-more { width: 100%; justify-content: center; margin-top: 24px; }
+}
+@media (max-width: 680px) {
+  .nd-hero .nd-form { gap: 12px; }
+  .nd-form .fgrid { margin-top: 4px; }
+  .nd-form .agree { flex-wrap: nowrap; margin-top: 0; }
+  .nd-form .agree:has(details[open]) { flex-wrap: wrap; }
+  .nd-form .agree details { flex: none; }
+  .nd-form .submit { margin-top: 0; }
+}

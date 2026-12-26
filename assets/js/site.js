@@ -462,7 +462,7 @@
     };
     const fail = () => {
       err.innerHTML = '신청이 전송되지 않았습니다. 잠시 후 다시 눌러 주시거나 <a href="tel:15777107">1577-7107</a> · <a href="http://pf.kakao.com/_KFGBn/chat" target="_blank" rel="noopener">카카오톡</a>으로 연락 주세요.';
-      err.hidden = false; busy = false; btn.disabled = false; btn.textContent = '익일입금 상담 신청하기';
+      err.hidden = false; busy = false; btn.disabled = false; btn.textContent = '우리 매장 이용 가능 여부 확인하기';
     };
     ndf.addEventListener('submit', e => {
       e.preventDefault(); if (busy) return;
